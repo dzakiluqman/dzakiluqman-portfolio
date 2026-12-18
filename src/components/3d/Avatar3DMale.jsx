@@ -4,7 +4,9 @@ import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 
-export const Avatar3DMale = ({ scale = 1.0, position = [0, -1.58, 0] }) => {
+const AVATAR_NECK_PIVOT_Y = 1.58
+
+export const Avatar3DMale = ({ scale = 1.0, position = [0, -0.075, 0] }) => {
   const avatarGroup = useRef()
   const headBoneRef = useRef(null)
   const neckBoneRef = useRef(null)
@@ -295,7 +297,10 @@ export const Avatar3DMale = ({ scale = 1.0, position = [0, -1.58, 0] }) => {
       onPointerOut={() => setHovered(false)}
       cursor="pointer"
     >
-      <primitive object={clonedScene} />
+      {/* Anchor scale pivot at neck/collar (modelY = 1.58) so scaling never shifts chest upward */}
+      <group position={[0, -AVATAR_NECK_PIVOT_Y, 0]}>
+        <primitive object={clonedScene} />
+      </group>
     </group>
   )
 }

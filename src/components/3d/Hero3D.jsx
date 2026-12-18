@@ -73,7 +73,6 @@ export const Hero3D = ({ profile }) => {
 
   const isMobile = viewportSize.width < 768
   const isTablet = viewportSize.width >= 768 && viewportSize.width < 1024
-  const isCompactHeight = viewportSize.height < 800
 
   const nameParts = useMemo(() => {
     const raw = (profile?.full_name || 'Dzakii Luqman Faid').trim().toUpperCase().split(/\s+/)
@@ -85,26 +84,29 @@ export const Hero3D = ({ profile }) => {
   }, [profile?.full_name])
 
   // Precision head-level portrait camera framing: frames head down to collar & upper chest dead-center
+  // Kept consistent across high-res monitors (stage max-height capped at 760px on desktop)
   const cameraConfig = useMemo(() => {
     if (isMobile) {
       return { position: [0, 0, 1.05], fov: 36 }
     }
     if (isTablet) {
-      return { position: [0, 0, 0.95], fov: 34 }
+      return { position: [0, 0, 0.96], fov: 34 }
     }
-    if (isCompactHeight) {
-      return { position: [0, 0, 0.90], fov: 34 }
-    }
-    return { position: [0, 0, 0.88], fov: 34 }
-  }, [isMobile, isTablet, isCompactHeight])
+    return { position: [0, 0, 0.92], fov: 34 }
+  }, [isMobile, isTablet])
 
-  // Scale model proportionally for medium portrait framing
+  // Scale model proportionally around neck/collar pivot (modelY = 1.58)
   const avatarScale = useMemo(() => {
     if (isMobile) return 0.92
-    if (isTablet) return 0.98
-    if (isCompactHeight) return 0.95
-    return 1.02
-  }, [isMobile, isTablet, isCompactHeight])
+    if (isTablet) return 0.92
+    return 0.94
+  }, [isMobile, isTablet])
+
+  // Neck/collar vertical anchor in world space so lower chest stays below frustum
+  const avatarPosition = useMemo(() => {
+    if (isMobile) return [0, -0.11, 0]
+    return [0, -0.075, 0]
+  }, [isMobile])
 
   const scrollToSection = (id) => {
     const el = document.getElementById(id)
@@ -168,16 +170,29 @@ export const Hero3D = ({ profile }) => {
       {/* ============================================================== */}
       {/* LAYER 2 (z-10): 3D Model Canvas (Naturally Occludes the Name)  */}
       {/* ============================================================== */}
-      <div className="relative z-10 w-full h-[60vh] sm:h-[65vh] -mt-6 sm:-mt-8 md:mt-0 md:h-full md:absolute md:inset-0 pointer-events-none min-h-0">
-        {shouldRender3D && (
-          <Suspense fallback={null}>
-            <HeroCanvas
-              containerRef={containerRef}
-              cameraConfig={cameraConfig}
-              avatarScale={avatarScale}
-            />
-          </Suspense>
-        )}
+      <div className="relative z-10 w-full h-[60vh] sm:h-[65vh] -mt-6 sm:-mt-8 md:mt-0 md:h-full md:absolute md:inset-0 md:flex md:items-center md:justify-center pointer-events-none min-h-0">
+        <div
+          className="relative w-full h-full md:max-h-[760px]"
+          style={
+            !isMobile
+              ? {
+                  WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 7%, black 76%, transparent 100%)',
+                  maskImage: 'linear-gradient(to bottom, transparent 0%, black 7%, black 76%, transparent 100%)',
+                }
+              : undefined
+          }
+        >
+          {shouldRender3D && (
+            <Suspense fallback={null}>
+              <HeroCanvas
+                containerRef={containerRef}
+                cameraConfig={cameraConfig}
+                avatarScale={avatarScale}
+                avatarPosition={avatarPosition}
+              />
+            </Suspense>
+          )}
+        </div>
       </div>
 
       {/* ============================================================== */}

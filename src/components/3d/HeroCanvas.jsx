@@ -1,5 +1,5 @@
-import React, { useRef, useState, useMemo, Suspense } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import React, { useRef, useState, useMemo, useEffect, Suspense } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Float } from '@react-three/drei'
 import * as THREE from 'three'
 import Avatar3DMale from './Avatar3DMale'
@@ -73,7 +73,23 @@ function ParticleField({ count = 280 }) {
   )
 }
 
-export const HeroCanvas = ({ containerRef, cameraConfig, avatarScale }) => {
+// Keeps Three.js PerspectiveCamera synchronized when viewport breakpoints change on resize
+function CameraRig({ cameraConfig }) {
+  const { camera } = useThree()
+
+  useEffect(() => {
+    if (!cameraConfig) return
+    camera.position.set(...cameraConfig.position)
+    if (camera.fov !== cameraConfig.fov) {
+      camera.fov = cameraConfig.fov
+      camera.updateProjectionMatrix()
+    }
+  }, [camera, cameraConfig])
+
+  return null
+}
+
+export const HeroCanvas = ({ containerRef, cameraConfig, avatarScale, avatarPosition }) => {
   return (
     <Canvas
       eventSource={containerRef}
@@ -90,6 +106,7 @@ export const HeroCanvas = ({ containerRef, cameraConfig, avatarScale }) => {
       }}
       className="w-full h-full"
     >
+      <CameraRig cameraConfig={cameraConfig} />
       {/* Efficient Studio Soft Lighting: 1 ambient light and 1 soft directional light */}
       <ambientLight intensity={0.9} />
       <directionalLight position={[2.5, 3.5, 2.5]} intensity={1.1} color="#ffffff" />
@@ -97,7 +114,7 @@ export const HeroCanvas = ({ containerRef, cameraConfig, avatarScale }) => {
       <Suspense fallback={null}>
         <ParticleField />
         <Float speed={1.8} rotationIntensity={0.03} floatIntensity={0.04}>
-          <Avatar3DMale scale={avatarScale} />
+          <Avatar3DMale scale={avatarScale} position={avatarPosition} />
         </Float>
       </Suspense>
     </Canvas>
