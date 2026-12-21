@@ -29,6 +29,8 @@ const COMMON_CATEGORIES = [
   'Mobile Application',
   'Artificial Intelligence',
   'Fintech & Web3',
+  'Internet of Things',
+  'Game Development',
   'Open Source Tool'
 ]
 

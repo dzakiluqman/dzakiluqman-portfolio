@@ -19,9 +19,9 @@ export const FeaturedProjects = ({ projects = [] }) => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-40px' }}
           transition={{ duration: 0.4 }}
-          className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12"
+          className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12"
         >
-          <div className="space-y-2 max-w-2xl">
+          <div className="space-y-2 max-w-xl">
             <h2 className="text-3xl sm:text-4xl font-light text-zinc-100 tracking-tight font-sans">
               Featured <span className="font-semibold text-white">Projects</span>
             </h2>
@@ -32,7 +32,7 @@ export const FeaturedProjects = ({ projects = [] }) => {
 
           {/* Clean Minimal Text Filter Links */}
           {categories.length > 1 && (
-            <nav className="flex items-center gap-6 overflow-x-auto pb-1 scrollbar-none" aria-label="Project filter categories">
+            <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 pb-1 lg:justify-end" aria-label="Project filter categories">
               {categories.map((cat) => {
                 const isActive = activeCategory === cat
                 return (
